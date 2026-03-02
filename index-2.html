@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alles Gute zum 56. Geburtstag! 🎮</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Bangers&family=Patrick+Hand&display=swap');
+  :root{--crt-green:#33ff33;--atari-orange:#e87000;--comic-yellow:#fff44f;--comic-red:#ff3333;--comic-blue:#3366ff}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1a2e;font-family:'Patrick Hand',cursive}
+
+  #boot-screen{position:fixed;inset:0;background:#000;z-index:1000;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .8s ease;cursor:pointer}
+  #boot-screen.hidden{opacity:0;pointer-events:none}
+  .boot-text{font-family:'Press Start 2P',monospace;color:var(--crt-green);font-size:clamp(9px,1.4vw,14px);line-height:2;text-align:left;max-width:700px;padding:2rem;text-shadow:0 0 10px var(--crt-green)}
+  .boot-text .line{opacity:0;animation:typeIn .1s forwards}
+  @keyframes typeIn{to{opacity:1}}
+  .blink-cursor::after{content:'█';animation:blink .7s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+  .crt-overlay{position:fixed;inset:0;pointer-events:none;z-index:1001;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0px,rgba(0,0,0,.15) 1px,transparent 1px,transparent 3px)}
+  .boot-prompt{font-family:'Press Start 2P',monospace;color:var(--crt-green);font-size:clamp(10px,1.5vw,14px);margin-top:2rem;animation:blink 1s infinite;text-shadow:0 0 10px var(--crt-green)}
+  .comic-bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle,#2a2a4e 1px,transparent 1px),linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#1a1a2e 100%);background-size:8px 8px,100% 100%}
+
+  #main-content{display:none;flex-direction:column;align-items:center;padding:2rem 1rem;width:100%;max-width:900px;animation:fadeInUp 1s ease}
+  #main-content.active{display:flex}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+
+  .comic-header{position:relative;margin-bottom:2rem;animation:popIn .6s cubic-bezier(.68,-.55,.265,1.55) .3s both}
+  @keyframes popIn{from{transform:scale(0) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  .starburst{background:var(--comic-yellow);padding:1.5rem 3rem;clip-path:polygon(50% 0%,61% 11%,75% 3%,72% 19%,88% 19%,80% 32%,97% 39%,85% 48%,100% 60%,84% 63%,92% 78%,76% 74%,72% 91%,61% 80%,50% 95%,39% 80%,28% 91%,24% 74%,8% 78%,16% 63%,0% 60%,15% 48%,3% 39%,20% 32%,12% 19%,28% 19%,25% 3%,39% 11%);text-align:center;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.3))}
+  .starburst h1{font-family:'Bangers',cursive;font-size:clamp(2rem,5vw,3.5rem);color:var(--comic-red);text-shadow:3px 3px 0 var(--comic-blue);letter-spacing:3px;line-height:1.1}
+  .starburst .age{font-family:'Bangers',cursive;font-size:clamp(3rem,8vw,6rem);color:var(--comic-blue);text-shadow:4px 4px 0 var(--comic-red);display:block;margin:-.2em 0}
+
+  .card-scene{perspective:1200px;width:min(600px,90vw);height:min(400px,60vw);margin:1rem 0 2rem;animation:floatIn .8s ease .6s both}
+  @keyframes floatIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  .card-3d{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,0,.2,1);cursor:pointer}
+  .card-3d.flipped{transform:rotateY(180deg)}
+  .card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;overflow:hidden;border:4px solid #000;box-shadow:8px 8px 0 rgba(0,0,0,.4)}
+  .card-front{background:linear-gradient(145deg,#2d1b00,#4a2800);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;position:relative}
+  .card-front::before{content:'';position:absolute;inset:8px;border:2px solid var(--atari-orange);border-radius:10px;opacity:.4}
+  .atari-label{font-family:'Press Start 2P',monospace;color:var(--atari-orange);font-size:clamp(.5rem,1.5vw,.8rem);letter-spacing:4px;margin-bottom:.5rem;text-shadow:0 0 8px var(--atari-orange)}
+  .pixel-cake{font-size:clamp(3rem,8vw,5rem);margin:.5rem 0;animation:pixelPulse 2s ease infinite;filter:drop-shadow(0 0 15px rgba(232,112,0,.5))}
+  @keyframes pixelPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .card-front .subtitle{font-family:'Press Start 2P',monospace;color:var(--crt-green);font-size:clamp(.45rem,1.2vw,.65rem);text-align:center;line-height:2;text-shadow:0 0 8px var(--crt-green)}
+  .flip-hint{position:absolute;bottom:12px;font-family:'Press Start 2P',monospace;color:rgba(255,255,255,.4);font-size:.5rem;animation:blink 1.5s infinite}
+  .card-back{background:#fff;transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;position:relative;background-image:radial-gradient(circle,#ddd 1px,transparent 1px);background-size:6px 6px}
+  .card-back::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.85)}
+  .card-back-content{position:relative;z-index:1;text-align:center}
+  .speech-bubble{position:relative;background:var(--comic-yellow);border:3px solid #000;border-radius:20px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;box-shadow:4px 4px 0 #000}
+  .speech-bubble::after{content:'';position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);border-left:15px solid transparent;border-right:15px solid transparent;border-top:20px solid var(--comic-yellow);filter:drop-shadow(2px 2px 0 #000)}
+  .speech-bubble p{font-family:'Bangers',cursive;font-size:clamp(1rem,2.5vw,1.5rem);color:#1a1a2e;letter-spacing:1px;line-height:1.4}
+  .comic-signature{font-family:'Patrick Hand',cursive;font-size:clamp(.9rem,2vw,1.2rem);color:#333;margin-top:.5rem}
+
+  .timeline-section{width:100%;margin:2rem 0;animation:fadeInUp .8s ease .9s both}
+  .section-title{font-family:'Bangers',cursive;font-size:clamp(1.5rem,4vw,2.5rem);color:var(--comic-yellow);text-shadow:3px 3px 0 var(--comic-red);text-align:center;margin-bottom:1.5rem;letter-spacing:2px}
+  .timeline{position:relative;padding:1rem 0}
+  .timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;background:var(--atari-orange);transform:translateX(-50%);box-shadow:0 0 10px rgba(232,112,0,.3)}
+  .timeline-item{display:flex;align-items:center;margin:1.5rem 0;opacity:0;animation:slideIn .5s ease forwards}
+  .timeline-item:nth-child(odd){flex-direction:row;padding-right:calc(50% + 25px);text-align:right}
+  .timeline-item:nth-child(even){flex-direction:row-reverse;padding-left:calc(50% + 25px);text-align:left}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+  .timeline-item:nth-child(1){animation-delay:1.2s}.timeline-item:nth-child(2){animation-delay:1.4s}.timeline-item:nth-child(3){animation-delay:1.6s}.timeline-item:nth-child(4){animation-delay:1.8s}.timeline-item:nth-child(5){animation-delay:2s}.timeline-item:nth-child(6){animation-delay:2.2s}
+  .timeline-dot{position:absolute;left:50%;width:16px;height:16px;background:var(--comic-yellow);border:3px solid var(--atari-orange);border-radius:50%;transform:translateX(-50%);z-index:1;box-shadow:0 0 10px rgba(232,112,0,.5)}
+  .timeline-card{background:rgba(255,255,255,.07);backdrop-filter:blur(5px);border:2px solid rgba(232,112,0,.3);border-radius:12px;padding:1rem 1.2rem;transition:transform .3s ease,box-shadow .3s ease}
+  .timeline-card:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(232,112,0,.2)}
+  .timeline-year{font-family:'Press Start 2P',monospace;color:var(--atari-orange);font-size:clamp(.55rem,1.2vw,.75rem);margin-bottom:.3rem}
+  .timeline-emoji{font-size:1.5rem;margin-bottom:.3rem;display:block}
+  .timeline-text{color:#ddd;font-size:clamp(.8rem,1.5vw,1rem);line-height:1.4}
+
+  .comic-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;width:100%;margin:2rem 0;animation:fadeInUp .8s ease 1.5s both}
+  .comic-panel{background:#fff;border:4px solid #000;border-radius:8px;padding:1.5rem;text-align:center;box-shadow:5px 5px 0 #000;transition:transform .3s ease;background-image:radial-gradient(circle,#f0f0f0 1px,transparent 1px);background-size:5px 5px}
+  .comic-panel:hover{transform:rotate(-2deg) scale(1.05)}
+  .comic-panel:nth-child(2):hover{transform:rotate(2deg) scale(1.05)}
+  .comic-panel:nth-child(3):hover{transform:rotate(-1deg) scale(1.05)}
+  .panel-icon{font-size:3rem;margin-bottom:.5rem;display:block}
+  .panel-title{font-family:'Bangers',cursive;font-size:1.3rem;color:var(--comic-red);margin-bottom:.3rem;letter-spacing:1px}
+  .panel-text{font-family:'Patrick Hand',cursive;font-size:.95rem;color:#333;line-height:1.4}
+
+  /* GAME */
+  .game-section{width:100%;margin:3rem 0 2rem;display:flex;flex-direction:column;align-items:center;animation:fadeInUp .8s ease 2s both}
+  .game-cabinet{display:flex;flex-direction:column;align-items:center;max-width:100%}
+  .game-marquee{background:linear-gradient(180deg,#4a2800,#2d1b00);border:3px solid var(--atari-orange);border-radius:12px 12px 0 0;padding:.6rem 1.5rem;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,.5);width:100%;max-width:392px}
+  .game-marquee h3{font-family:'Press Start 2P',monospace;color:var(--comic-yellow);font-size:clamp(.55rem,1.8vw,1rem);text-shadow:0 0 10px var(--comic-yellow),2px 2px 0 var(--comic-red);letter-spacing:2px}
+  .game-canvas-wrap{border:6px solid #333;border-top:none;border-radius:0 0 8px 8px;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.6),0 0 15px rgba(232,112,0,.2);background:#000;position:relative;width:100%;max-width:392px}
+  .game-canvas-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+  .game-controls-info{font-family:'Press Start 2P',monospace;color:rgba(255,255,255,.6);font-size:clamp(.4rem,1vw,.55rem);text-align:center;margin-top:.8rem;line-height:2}
+  .game-controls-info span{color:var(--atari-orange)}
+
+  .mobile-controls{display:none;margin-top:1rem;width:100%;max-width:420px;padding:0 .5rem;justify-content:space-between;align-items:center;touch-action:none}
+  .mobile-btn{font-family:'Press Start 2P',monospace;background:#e87000;color:#fff;border:3px solid rgba(255,255,255,.7);border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;box-shadow:3px 3px 0 rgba(0,0,0,.4);transition:transform .05s,background .05s}
+  .mobile-btn.active{transform:scale(.88);background:#c05800;box-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  .dpad{display:grid;grid-template-areas:"blank up blank2" "left down right";gap:5px}
+  .dpad .up{grid-area:up}.dpad .left{grid-area:left}.dpad .down{grid-area:down}.dpad .right{grid-area:right}
+  .dpad .mobile-btn{width:52px;height:52px;font-size:1.1rem}
+  .action-buttons{display:flex;gap:10px;align-items:center}
+  .action-buttons .mobile-btn{width:72px;height:72px;font-size:.55rem;border-radius:50%}
+  @media(pointer:coarse),(max-width:768px){.mobile-controls{display:flex}.game-controls-info{display:none}}
+  @media(max-width:480px){.dpad .mobile-btn{width:46px;height:46px;font-size:1rem}.action-buttons .mobile-btn{width:62px;height:62px;font-size:.5rem}}
+
+  .footer-message{margin:3rem 0 2rem;text-align:center;animation:fadeInUp .8s ease 2.5s both}
+  .footer-message p{font-family:'Bangers',cursive;font-size:clamp(1.2rem,3vw,2rem);color:var(--crt-green);text-shadow:0 0 10px rgba(51,255,51,.3);letter-spacing:2px}
+  .footer-message .sub{font-family:'Patrick Hand',cursive;font-size:clamp(.9rem,2vw,1.2rem);color:rgba(255,255,255,.6);margin-top:.5rem;letter-spacing:0}
+
+  .particle{position:fixed;pointer-events:none;z-index:0;animation:float 6s ease-in-out infinite;opacity:.15;font-size:clamp(1rem,3vw,2rem)}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0)}33%{transform:translateY(-20px) rotate(10deg)}66%{transform:translateY(10px) rotate(-5deg)}}
+  .confetti-container{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+  .confetti{position:absolute;width:10px;height:10px;top:-10px;animation:confettiFall linear forwards}
+  @keyframes confettiFall{to{top:110vh;transform:rotate(720deg)}}
+  @media(max-width:640px){.timeline::before{left:20px}.timeline-item:nth-child(odd),.timeline-item:nth-child(even){flex-direction:row;padding:0 0 0 50px;text-align:left}.timeline-dot{left:20px}.comic-panels{grid-template-columns:1fr}.starburst{padding:1.5rem 2rem}}
+</style>
+</head>
+<body>
+<div id="boot-screen">
+  <div class="crt-overlay"></div>
+  <div class="boot-text" id="boot-text"></div>
+  <div class="boot-prompt" id="boot-prompt" style="display:none">&gt; Tippen oder ENTER zum Starten...</div>
+</div>
+<div class="comic-bg"></div>
+<div class="confetti-container" id="confetti"></div>
+<div id="particles"></div>
+
+<div id="main-content">
+  <div class="comic-header"><div class="starburst"><h1>ALLES GUTE!</h1><span class="age">56</span><h1>PAPA! 🎉</h1></div></div>
+  <div class="card-scene">
+    <div class="card-3d" id="card3d" onclick="this.classList.toggle('flipped')">
+      <div class="card-face card-front">
+        <div class="atari-label">★ BIRTHDAY QUEST v56.0 ★</div>
+        <div class="pixel-cake">🎮</div>
+        <div class="subtitle">SYSTEM: PAPA.exe<br>STATUS: LEGENDARY<br>LEVEL: 56 ERREICHT!<br>XP: ∞</div>
+        <div class="flip-hint">▶ Karte umdrehen ◀</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-back-content">
+          <div class="speech-bubble"><p>Beim Teutates! 🏛️<br>56 Jahre und immer noch<br>unbeugsam wie Asterix,<br>schlau wie Idefix und<br>unbesiegbar wie Obelix!</p></div>
+          <div class="comic-signature">🎂 Alles Liebe zum Geburtstag! 🎂<br><em>Dein Pascal</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-section">
+    <h2 class="section-title">⚡ Die Ära eines IT-Helden ⚡</h2>
+    <div class="timeline">
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-card"><span class="timeline-emoji">👶</span><div class="timeline-year">1970</div><div class="timeline-text">Ein Held wird geboren!</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-card"><span class="timeline-emoji">🕹️</span><div class="timeline-year">~1982</div><div class="timeline-text">Erste Begegnung mit Atari &amp; Co. — die Liebe zur Technik erwacht!</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-card"><span class="timeline-emoji">📚</span><div class="timeline-year">~1985</div><div class="timeline-text">Asterix, Tim &amp; Struppi und Hörspiele wie Pitje Puck — Abenteuer überall!</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-card"><span class="timeline-emoji">💾</span><div class="timeline-year">~1990</div><div class="timeline-text">MS-DOS, Disketten und die ersten PCs — die digitale Revolution beginnt!</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-card"><span class="timeline-emoji">💻</span><div class="timeline-year">2000+</div><div class="timeline-text">IT-Profi durch und durch — kein System ist sicher vor Papa!</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-card"><span class="timeline-emoji">🏆</span><div class="timeline-year">2026</div><div class="timeline-text">Level 56 — Legende freigeschaltet! 🎉</div></div></div>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="animation:fadeInUp .8s ease 1.3s both">📖 Die Lieblingsabenteuer 📖</h2>
+  <div class="comic-panels">
+    <div class="comic-panel"><span class="panel-icon">🏛️</span><div class="panel-title">Asterix &amp; Obelix</div><div class="panel-text">Beim Teutates! Die Gallier machen seit Jahren die besten Abenteuer — ob als Comic oder Hörspiel!</div></div>
+    <div class="comic-panel"><span class="panel-icon">🐕</span><div class="panel-title">Tim &amp; Struppi</div><div class="panel-text">Reporter, Detektiv und Abenteurer — Tim kennt keine Grenzen und Papa auch nicht!</div></div>
+    <div class="comic-panel"><span class="panel-icon">🎧</span><div class="panel-title">Hörspiel-Held</div><div class="panel-text">Pitje Puck, Gruselserie und mehr — die Stimmen der Kindheit klingen ewig nach!</div></div>
+    <div class="comic-panel"><span class="panel-icon">🕹️</span><div class="panel-title">Retro Computing</div><div class="panel-text">Atari, C64, Amiga — als Computer noch Charakter hatten! Und Papa war von Anfang an dabei.</div></div>
+  </div>
+
+  <!-- GAME -->
+  <div class="game-section">
+    <h2 class="section-title">🕹️ Birthday Kong — Hol dir den Kuchen! 🕹️</h2>
+    <div class="game-cabinet">
+      <div class="game-marquee"><h3>🎂 BIRTHDAY KONG 🎂</h3></div>
+      <div class="game-canvas-wrap">
+        <canvas id="gameCanvas" width="392" height="512"></canvas>
+      </div>
+    </div>
+    <div class="game-controls-info"><span>←→</span> Bewegen &nbsp;|&nbsp; <span>LEERTASTE</span> Springen &nbsp;|&nbsp; <span>↑↓</span> Leitern</div>
+    <div class="mobile-controls" id="mobileControls">
+      <div class="dpad">
+        <div class="mobile-btn up" data-key="up">▲</div>
+        <div class="mobile-btn left" data-key="left">◀</div>
+        <div class="mobile-btn down" data-key="down">▼</div>
+        <div class="mobile-btn right" data-key="right">▶</div>
+      </div>
+      <div class="action-buttons">
+        <div class="mobile-btn" data-key="jump">JUMP</div>
+        <div class="mobile-btn" data-key="action" id="actionBtn" style="display:none">OK</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-message">
+    <p>> HAPPY_BIRTHDAY.exe ERFOLGREICH AUSGEFÜHRT _</p>
+    <p class="sub">Von Herzen alles Gute, Papa! 🎮🎂🚀</p>
+  </div>
+</div>
+
+<script>
+// ===== BOOT =====
+const bootLines=['BIOS v1970.03.02 — Initializing...','RAM Check: 56 Years of Memories... OK','Loading HUMOR.dll............. OK','Loading TECHNIK_WISSEN.sys.... OK','Loading ASTERIX_FAN.mod....... OK','Loading TIM_STRUPPI.mod....... OK','Loading HOERSPIEL_LIEBE.mod... OK','Loading PITJE_PUCK.wav........ OK','Loading GRUSEL_SERIE.wav...... OK','Loading ATARI_NOSTALGIE.rom... OK','Loading BIRTHDAY_KONG.gam..... OK','','All systems operational!','HAPPY BIRTHDAY PROTOCOL v56.0','============================','','Geburtstagskind erkannt: PAPA','Status: ABSOLUT GROSSARTIG'];
+const bootText=document.getElementById('boot-text'),bootPrompt=document.getElementById('boot-prompt'),bootScreen=document.getElementById('boot-screen'),mainContent=document.getElementById('main-content');
+let lineIdx=0,bootDone=false;
+function addBootLine(){if(lineIdx<bootLines.length){const l=document.createElement('div');l.className='line';l.style.animationDelay=lineIdx*.08+'s';l.textContent=bootLines[lineIdx]||'\u00A0';if(lineIdx===bootLines.length-1)l.classList.add('blink-cursor');bootText.appendChild(l);lineIdx++;setTimeout(addBootLine,120)}else{bootDone=true;bootPrompt.style.display='block'}}
+setTimeout(addBootLine,500);
+function proceedToCard(){if(!bootDone)return;bootScreen.classList.add('hidden');setTimeout(()=>{bootScreen.style.display='none';mainContent.classList.add('active');launchConfetti();createParticles()},800)}
+bootScreen.addEventListener('click',proceedToCard);
+bootScreen.addEventListener('touchend',e=>{e.preventDefault();proceedToCard()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&bootScreen.style.display!=='none')proceedToCard()});
+function launchConfetti(){const c=document.getElementById('confetti'),cols=['#ff3333','#fff44f','#3366ff','#33ff33','#e87000','#ff69b4','#fff'];for(let i=0;i<80;i++){setTimeout(()=>{const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cols[~~(Math.random()*cols.length)];d.style.width=(Math.random()*8+5)+'px';d.style.height=(Math.random()*8+5)+'px';d.style.borderRadius=Math.random()>.5?'50%':'2px';d.style.animationDuration=(Math.random()*2+2)+'s';d.style.animationDelay=Math.random()*.5+'s';c.appendChild(d);setTimeout(()=>d.remove(),5000)},i*30)}}
+function createParticles(){const el=document.getElementById('particles'),em=['🎮','💾','🕹️','📚','🎧','⭐','🏛️','🐕','🎂','💻','🚀'];for(let i=0;i<12;i++){const p=document.createElement('div');p.className='particle';p.textContent=em[i%em.length];p.style.left=(Math.random()*90+5)+'vw';p.style.top=(Math.random()*90+5)+'vh';p.style.animationDelay=Math.random()*4+'s';p.style.animationDuration=(Math.random()*4+4)+'s';el.appendChild(p)}}
+
+// ===== BIRTHDAY KONG — CLASSIC DK STYLE =====
+(function(){
+const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+const W=392,H=512;
+const S=2; // pixel scale
+
+// Colors matching classic DK
+const C={
+  bg:'#000000',
+  girder:'#cc3366',    // pink/magenta girder
+  girderHi:'#ff6699',  // lighter pink
+  girderDk:'#992255',  // darker pink
+  zigzag:'#cc3366',
+  ladder:'#00cccc',    // cyan
+  ladderLt:'#66ffff',
+  barrel:'#cc6600',    // orange barrel
+  barrelBand:'#ffaa00',
+  barrelDk:'#884400',
+  dk_brown:'#aa4400',  // DK body
+  dk_face:'#dd8844',   // DK face
+  dk_dark:'#662200',
+  player_shirt:'#cc0000', // red shirt (Mario-like)
+  player_pants:'#0044cc',
+  player_skin:'#ffaa77',
+  player_hat:'#cc0000',
+  oil:'#3333cc',       // oil drum
+  oilFire:'#ff4400',
+  oilFireY:'#ffcc00',
+  text_white:'#ffffff',
+  text_red:'#ff0000',
+  text_cyan:'#00ffff',
+  text_yellow:'#ffff00',
+  cake_white:'#ffffff',
+  cake_pink:'#ff66aa',
+  cake_candle:'#ffdd00',
+};
+
+let gameState='start',score=0,highScore=5600,lives=3,bonus=5600,bonusTimer=0;
+let winTimer=0,winCanContinue=false;
+const WIN_DELAY=180,LOSE_DELAY=100;
+
+// Input
+const keys={};
+document.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+const mobileKeys={};
+const actionBtn=document.getElementById('actionBtn');
+document.getElementById('mobileControls').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+canvas.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();if(gameState==='start'||((gameState==='win'||gameState==='lose')&&winCanContinue))mobileKeys['action']=true;else mobileKeys['jump']=true},{passive:false});
+canvas.addEventListener('touchend',e=>{e.preventDefault();mobileKeys['jump']=false;setTimeout(()=>mobileKeys['action']=false,80)},{passive:false});
+document.querySelectorAll('.mobile-btn').forEach(btn=>{
+  const k=btn.dataset.key;
+  function press(e){e.preventDefault();mobileKeys[k]=true;btn.classList.add('active')}
+  function release(e){e.preventDefault();mobileKeys[k]=false;btn.classList.remove('active')}
+  btn.addEventListener('touchstart',press,{passive:false});btn.addEventListener('touchend',release,{passive:false});btn.addEventListener('touchcancel',release,{passive:false});
+  btn.addEventListener('mousedown',press);btn.addEventListener('mouseup',release);btn.addEventListener('mouseleave',release);
+});
+function K(a){switch(a){case'left':return keys['ArrowLeft']||keys['a']||mobileKeys['left'];case'right':return keys['ArrowRight']||keys['d']||mobileKeys['right'];case'up':return keys['ArrowUp']||keys['w']||mobileKeys['up'];case'down':return keys['ArrowDown']||keys['s']||mobileKeys['down'];case'jump':return keys[' ']||mobileKeys['jump'];case'action':return keys[' ']||keys['Enter']||mobileKeys['jump']||mobileKeys['action']}}
+function showActionBtn(s){actionBtn.style.display=s?'flex':'none'}
+
+// ---- LEVEL GEOMETRY (classic DK layout) ----
+// 7 platforms, sloped like the original
+const PH=8; // platform height in pixels (drawn)
+const platforms=[
+  // y=top of girder, x1,x2, slope (rise per pixel of x)
+  {y:480, x1:0,   x2:392, slope:0},          // ground
+  {y:410, x1:16,  x2:392, slope:-0.03},      // plat 1 slopes left
+  {y:345, x1:0,   x2:376, slope:0.03},       // plat 2 slopes right
+  {y:280, x1:16,  x2:392, slope:-0.03},      // plat 3 slopes left
+  {y:215, x1:0,   x2:376, slope:0.03},       // plat 4 slopes right
+  {y:150, x1:16,  x2:392, slope:-0.03},      // plat 5 slopes left (DK platform)
+  {y:88,  x1:110, x2:280, slope:0},          // top platform (cake)
+];
+function platY(p,x){return p.y+(x-p.x1)*p.slope}
+
+// Ladders: x, y1(top), y2(bottom)
+const ladders=[
+  // Between ground and plat1
+  {x:350, y1:410, y2:480, broken:false},
+  {x:180, y1:430, y2:480, broken:true}, // broken=only partial
+  // Between plat1 and plat2
+  {x:60,  y1:345, y2:410, broken:false},
+  {x:260, y1:355, y2:410, broken:true},
+  // Between plat2 and plat3
+  {x:330, y1:280, y2:345, broken:false},
+  {x:150, y1:290, y2:345, broken:true},
+  // Between plat3 and plat4
+  {x:60,  y1:215, y2:280, broken:false},
+  {x:280, y1:225, y2:280, broken:true},
+  // Between plat4 and plat5
+  {x:340, y1:150, y2:215, broken:false},
+  {x:170, y1:160, y2:215, broken:true},
+  // Between plat5 and top
+  {x:195, y1:88,  y2:150, broken:false},
+];
+
+// Player
+let P={x:30,y:462,w:14,h:16,vx:0,vy:0,onGround:false,onLadder:false,dir:1,frame:0,jp:false,dead:false,deadTimer:0};
+let barrels=[],barrelTimer=0;
+const BARREL_INT=100;
+let dkFrame=0,dkAnim=0;
+let fireFrame=0;
+let scorePopups=[];
+
+function resetP(){
+  P.x=30;P.y=462;P.vx=0;P.vy=0;P.onGround=false;P.onLadder=false;P.dir=1;P.frame=0;P.jp=false;P.dead=false;P.deadTimer=0;
+  barrels=[];barrelTimer=0;scorePopups=[];bonus=5600;bonusTimer=0;
+}
+
+function spawnBarrel(){
+  barrels.push({x:72,y:platY(platforms[5],72)-10,vx:2,vy:0,platIdx:5,falling:false,rot:0,scored:false,canLadder:Math.random()<0.15});
+}
+
+// ---- DRAW HELPERS ----
+function drawRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+
+// Classic DK girder with zigzag triangles on top
+function drawGirder(p){
+  for(let x=p.x1;x<p.x2;x+=8){
+    const gy=platY(p,x+4);
+    // Main beam
+    drawRect(x,gy,8,7,C.girder);
+    drawRect(x,gy,8,2,C.girderHi);
+    drawRect(x,gy+5,8,2,C.girderDk);
+    // Zigzag triangles on top
+    ctx.fillStyle=C.girder;
+    ctx.beginPath();
+    ctx.moveTo(x,gy);
+    ctx.lineTo(x+4,gy-5);
+    ctx.lineTo(x+8,gy);
+    ctx.fill();
+    ctx.fillStyle=C.girderHi;
+    ctx.beginPath();
+    ctx.moveTo(x,gy);
+    ctx.lineTo(x+4,gy-4);
+    ctx.lineTo(x+4,gy);
+    ctx.fill();
+  }
+}
+
+function drawLadder(l){
+  const h=l.y2-l.y1;
+  const startY=l.broken?l.y1+h*0.4:l.y1;
+  // Side rails
+  drawRect(l.x-5,startY,2,l.y2-startY,C.ladder);
+  drawRect(l.x+5,startY,2,l.y2-startY,C.ladder);
+  // Rungs
+  for(let y=startY+4;y<l.y2;y+=8){
+    drawRect(l.x-5,y,12,2,C.ladderLt);
+  }
+}
+
+function drawOilDrum(x,y){
+  // Blue drum
+  drawRect(x-12,y,24,28,C.oil);
+  drawRect(x-10,y+2,20,2,'#5555cc');
+  drawRect(x-10,y+24,20,2,'#5555cc');
+  // OIL text
+  ctx.fillStyle='#fff';ctx.font='bold 7px "Press Start 2P",monospace';ctx.textAlign='center';
+  ctx.fillText('OIL',x,y+17);
+  // Fire
+  fireFrame+=0.15;
+  const ff=Math.sin(fireFrame*3);
+  ctx.fillStyle=C.oilFire;
+  ctx.beginPath();ctx.ellipse(x,y-6+ff,8,10+ff*2,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=C.oilFireY;
+  ctx.beginPath();ctx.ellipse(x,y-4+ff,4,6+ff,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.ellipse(x,y-2,2,3,0,0,Math.PI*2);ctx.fill();
+}
+
+// DK gorilla (pixel art style)
+function drawDK(x,y){
+  dkAnim++;
+  const throwing=dkFrame>0;
+  // Body
+  drawRect(x,y+8,40,28,C.dk_brown);
+  drawRect(x+4,y+10,32,24,C.dk_brown);
+  // Chest
+  drawRect(x+10,y+14,20,16,C.dk_face);
+  // Head
+  drawRect(x+8,y-8,24,20,C.dk_brown);
+  drawRect(x+12,y-4,16,14,C.dk_face);
+  // Eyes
+  drawRect(x+14,y-1,5,4,'#fff');drawRect(x+22,y-1,5,4,'#fff');
+  drawRect(x+16,y,3,3,'#000');drawRect(x+24,y,3,3,'#000');
+  // Mouth
+  drawRect(x+14,y+6,12,3,C.dk_dark);
+  drawRect(x+16,y+7,8,2,'#cc6644');
+  // Brow
+  drawRect(x+12,y-4,6,2,C.dk_dark);drawRect(x+22,y-4,6,2,C.dk_dark);
+  // Arms
+  if(throwing){
+    // Raised arm
+    drawRect(x+36,y-4,8,12,C.dk_brown);
+    drawRect(x+38,y-8,6,6,C.dk_brown);
+  } else {
+    drawRect(x-8,y+12,10,8,C.dk_brown);
+    drawRect(x+38,y+12,10,8,C.dk_brown);
+  }
+  // Hands
+  drawRect(x-8,y+18,8,6,C.dk_face);
+  if(!throwing) drawRect(x+40,y+18,8,6,C.dk_face);
+  else drawRect(x+40,y-10,8,6,C.dk_face);
+  // Legs
+  drawRect(x+6,y+34,10,10,C.dk_brown);
+  drawRect(x+24,y+34,10,10,C.dk_brown);
+  drawRect(x+4,y+42,12,4,C.dk_face);
+  drawRect(x+22,y+42,12,4,C.dk_face);
+  // Tie (birthday!)
+  drawRect(x+17,y+14,6,10,'#ff0000');
+  ctx.fillStyle='#ffff00';ctx.font='bold 5px sans-serif';ctx.textAlign='center';
+  ctx.fillText('56',x+20,y+22);
+}
+
+// Barrel stack next to DK
+function drawBarrelStack(x,y){
+  for(let i=0;i<3;i++){
+    const bx=x,by=y-i*14;
+    drawRect(bx-8,by-7,16,14,C.barrel);
+    drawRect(bx-6,by-7,12,2,C.barrelBand);
+    drawRect(bx-6,by+5,12,2,C.barrelBand);
+    drawRect(bx-3,by-5,6,10,C.barrelDk);
+  }
+}
+
+function drawBarrelRolling(b){
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);
+  // Barrel circle
+  ctx.fillStyle=C.barrel;ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=C.barrelBand;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.stroke();
+  // Center dot
+  ctx.fillStyle=C.barrelDk;ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+// Player (Jumpman/Mario style)
+function drawPlayer(x,y,w,h,dir,frame){
+  if(P.dead){
+    // Death spin
+    ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(P.deadTimer*0.2);
+    drawRect(-w/2,-h/2,w,h,C.player_shirt);
+    ctx.restore();
+    return;
+  }
+  const f=~~frame%4;
+  // Hat
+  drawRect(x+1,y-2,w-2,4,C.player_hat);
+  drawRect(x+(dir>0?0:w-4),y-2,6,3,C.player_hat);
+  // Head/face
+  drawRect(x+3,y+1,w-6,6,C.player_skin);
+  // Eye
+  drawRect(x+(dir>0?8:4),y+2,2,2,'#000');
+  // Mustache
+  drawRect(x+(dir>0?5:3),y+5,6,2,'#663300');
+  // Body/shirt
+  drawRect(x+2,y+7,w-4,6,C.player_shirt);
+  // Arms
+  drawRect(x+(dir>0?w-1:-2),y+7,3,5,C.player_skin);
+  drawRect(x+(dir>0?-1:w-2),y+8,3,4,C.player_skin);
+  // Belt
+  drawRect(x+3,y+11,w-6,2,C.barrelBand);
+  // Pants
+  drawRect(x+2,y+13,w-4,5,C.player_pants);
+  // Legs walk anim
+  const step=f<2?2:0;
+  drawRect(x+2+step,y+16,4,3,C.player_pants);
+  drawRect(x+w-6-step,y+16,4,3,C.player_pants);
+  // Shoes
+  drawRect(x+1+step,y+18,5,2,'#663300');
+  drawRect(x+w-7-step,y+18,5,2,'#663300');
+}
+
+// Cake at top
+function drawCake(x,y){
+  // Bottom tier
+  drawRect(x,y+10,30,12,C.cake_white);
+  drawRect(x-2,y+8,34,4,C.cake_pink);
+  // Decoration dots
+  for(let i=0;i<5;i++) drawRect(x+3+i*6,y+16,3,3,C.cake_pink);
+  // Top tier
+  drawRect(x+5,y+2,20,10,'#ffeedd');
+  drawRect(x+3,y,24,4,C.cake_pink);
+  // Candles
+  [x+9,x+15,x+21].forEach(cx=>{
+    drawRect(cx,y-8,2,10,C.cake_candle);
+    ctx.fillStyle=C.oilFire;ctx.beginPath();ctx.arc(cx+1,y-10+Math.sin(Date.now()*0.01)*1,3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=C.oilFireY;ctx.beginPath();ctx.arc(cx+1,y-10,1.5,0,Math.PI*2);ctx.fill();
+  });
+  // HAPPY text
+  ctx.fillStyle='#fff';ctx.font='6px "Press Start 2P",monospace';ctx.textAlign='center';
+  ctx.fillText('HAPPY',x+15,y-14);
+  ctx.fillText('B-DAY!',x+15,y-7);
+}
+
+// ---- UPDATE ----
+function update(){
+  if(gameState==='start'){
+    if(K('action')){{gameState='playing';resetP()}}
+    return;
+  }
+  if(gameState==='win'){
+    winTimer++;if(winTimer>=WIN_DELAY){winCanContinue=true;showActionBtn(true);
+      if(K('action')){score+=bonus;gameState='playing';winCanContinue=false;winTimer=0;showActionBtn(false);resetP()}}
+    return;
+  }
+  if(gameState==='lose'){
+    winTimer++;if(winTimer>=LOSE_DELAY){winCanContinue=true;showActionBtn(true);
+      if(K('action')){score=0;lives=3;gameState='playing';winCanContinue=false;winTimer=0;showActionBtn(false);resetP()}}
+    return;
+  }
+  if(P.dead){P.deadTimer++;if(P.deadTimer>60){P.dead=false;if(lives<=0){gameState='lose';winTimer=0;winCanContinue=false}else resetP()}return}
+
+  const spd=2.2,grav=0.4,jmp=-6.5;
+  P.vx=0;
+  if(K('left')){P.vx=-spd;P.dir=-1}
+  if(K('right')){P.vx=spd;P.dir=1}
+
+  // Ladder
+  let onLad=false;
+  for(const l of ladders){
+    const lx=l.x,brkY=l.broken?l.y1+(l.y2-l.y1)*0.4:l.y1;
+    if(P.x+P.w/2>lx-8&&P.x+P.w/2<lx+8&&P.y+P.h>brkY&&P.y+P.h<l.y2+4){
+      if(K('up')){P.vy=-2.5;P.onLadder=true;onLad=true}
+      else if(K('down')){P.vy=2.5;P.onLadder=true;onLad=true}
+      else if(P.onLadder){P.vy=0;onLad=true}
+      if(onLad)break;
+    }
+  }
+  if(!onLad)P.onLadder=false;
+
+  if(K('jump')&&P.onGround&&!P.onLadder&&!P.jp){P.vy=jmp;P.onGround=false;P.jp=true}
+  if(!K('jump'))P.jp=false;
+  if(!P.onLadder)P.vy+=grav;
+  P.x+=P.vx;P.y+=P.vy;
+
+  P.onGround=false;
+  for(const p of platforms){
+    if(P.x+P.w>p.x1&&P.x<p.x2){
+      const py=platY(p,P.x+P.w/2);
+      if(P.y+P.h>=py-2&&P.y+P.h<=py+10&&P.vy>=0){P.y=py-P.h;P.vy=0;P.onGround=true}
+    }
+  }
+  if(P.x<0)P.x=0;if(P.x+P.w>W)P.x=W-P.w;
+  if(P.y>H){die();return}
+  if(Math.abs(P.vx)>0)P.frame+=0.15;
+
+  // Bonus countdown
+  bonusTimer++;
+  if(bonusTimer%60===0&&bonus>0)bonus=Math.max(0,bonus-100);
+
+  // Barrel spawning
+  barrelTimer++;
+  if(barrelTimer>=BARREL_INT){barrelTimer=0;spawnBarrel();dkFrame=25}
+  if(dkFrame>0)dkFrame--;
+
+  // Barrels
+  for(let i=barrels.length-1;i>=0;i--){
+    const b=barrels[i];b.rot+=b.vx*0.06;
+    if(b.falling){
+      b.vy+=0.35;b.y+=b.vy;b.x+=b.vx*0.1;
+      for(let pi=0;pi<platforms.length;pi++){
+        const p=platforms[pi];
+        if(b.x>p.x1&&b.x<p.x2){
+          const py=platY(p,b.x);
+          if(b.y+8>=py&&b.vy>0){b.y=py-8;b.falling=false;b.vy=0;b.platIdx=pi;b.vx=p.slope<0?-2:p.slope>0?2:(b.vx>0?2:-2);break}
+        }
+      }
+      if(b.y>H+20){barrels.splice(i,1);continue}
+    }else{
+      const p=platforms[b.platIdx];b.x+=b.vx;b.y=platY(p,b.x)-8;
+      // Check if barrel should go down a ladder
+      if(!b.goingDown){
+        for(const l of ladders){
+          if(!l.broken&&Math.abs(b.x-l.x)<8&&b.canLadder&&platY(p,l.x)<=b.y+12){
+            b.goingDown=true;b.ladderX=l.x;b.ladderBottom=l.y2;b.vx=0;break;
+          }
+        }
+      }
+      if(b.goingDown){
+        b.x+=(b.ladderX-b.x)*0.3;
+        b.y+=2;b.rot+=0.05;
+        if(b.y+8>=b.ladderBottom){b.goingDown=false;b.falling=true;b.vy=0;b.canLadder=Math.random()<0.2}
+      }
+      else if(b.x<p.x1-5||b.x>p.x2+5){b.falling=true;b.vy=0}
+    }
+    if(b.y>H+30||b.x<-30||b.x>W+30){barrels.splice(i,1);continue}
+    // Collision
+    const dx=(P.x+P.w/2)-b.x,dy=(P.y+P.h/2)-b.y;
+    if(Math.sqrt(dx*dx+dy*dy)<14){die();return}
+    // Score for jumping over
+    if(!b.scored&&!P.onGround&&P.vy<0&&Math.abs(b.x-(P.x+P.w/2))<20&&Math.abs(b.y-(P.y+P.h))<18){
+      score+=100;b.scored=true;scorePopups.push({x:P.x,y:P.y-10,text:'100',life:45});
+    }
+  }
+
+  for(let i=scorePopups.length-1;i>=0;i--){scorePopups[i].y-=1;scorePopups[i].life--;if(scorePopups[i].life<=0)scorePopups.splice(i,1)}
+
+  // Win
+  if(P.x+P.w/2>125&&P.x+P.w/2<265&&P.y<100&&P.y+P.h>78){gameState='win';winTimer=0;winCanContinue=false}
+}
+
+function die(){P.dead=true;P.deadTimer=0;lives--;if(score>highScore)highScore=score}
+
+// ---- DRAW ----
+function draw(){
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+
+  if(gameState==='start'){
+    // Title screen
+    ctx.fillStyle=C.text_red;ctx.font='16px "Press Start 2P",monospace';ctx.textAlign='center';
+    ctx.fillText('BIRTHDAY',W/2,120);ctx.fillText('KONG',W/2,145);
+
+    // Mini DK
+    drawDK(W/2-20,170);
+    drawBarrelStack(W/2-55,220);
+
+    ctx.fillStyle=C.text_cyan;ctx.font='10px "Press Start 2P",monospace';
+    ctx.fillText('HOL DIR DEN',W/2,280);
+    ctx.fillText('GEBURTSTAGSKUCHEN!',W/2,300);
+
+    drawCake(W/2-15,320);
+
+    ctx.fillStyle=C.text_white;ctx.font='8px "Press Start 2P",monospace';
+    ctx.fillText('SPACE / TIPPEN',W/2,390);
+    ctx.fillText('ZUM STARTEN',W/2,408);
+
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    ctx.fillText('←→ BEWEGEN   SPACE SPRINGEN',W/2,445);
+    ctx.fillText('↑↓ LEITERN',W/2,462);
+    ctx.fillText('WEICHE DEN FÄSSERN AUS!',W/2,479);
+    return;
+  }
+
+  // ---- HUD ----
+  ctx.fillStyle=C.text_red;ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';
+  ctx.fillText('HIGH SCORE',W/2,12);
+  ctx.fillStyle=C.text_white;ctx.font='10px "Press Start 2P",monospace';
+  ctx.textAlign='left';ctx.fillText(String(score).padStart(6,'0'),8,28);
+  ctx.textAlign='center';ctx.fillText(String(highScore).padStart(6,'0'),W/2,28);
+  // Level
+  ctx.textAlign='right';ctx.fillStyle=C.text_cyan;ctx.fillText('L=01',W-8,12);
+  // Bonus box
+  drawRect(W-80,16,72,20,'#000');
+  ctx.strokeStyle=C.cake_pink;ctx.lineWidth=2;ctx.strokeRect(W-80,16,72,20);
+  ctx.fillStyle=C.cake_pink;ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='left';
+  ctx.fillText('BONUS',W-76,26);
+  ctx.fillStyle=C.text_cyan;ctx.font='10px "Press Start 2P",monospace';
+  ctx.textAlign='center';ctx.fillText(String(bonus),W-44,34);
+  // Lives
+  for(let i=0;i<lives-1;i++){
+    // Small mario icon
+    drawRect(10+i*16,36,6,4,C.player_hat);
+    drawRect(10+i*16,40,8,5,C.player_shirt);
+    drawRect(10+i*16,45,8,4,C.player_pants);
+  }
+
+  // ---- LEVEL ----
+  // Oil drum
+  drawOilDrum(24,452);
+
+  // Platforms
+  for(const p of platforms) drawGirder(p);
+  // Ladders
+  for(const l of ladders) drawLadder(l);
+
+  // DK + barrel stack
+  drawDK(20,platforms[5].y-50);
+  drawBarrelStack(10,platforms[5].y-8);
+
+  // Cake
+  drawCake(180,platforms[6].y-30);
+
+  // Barrels
+  for(const b of barrels) drawBarrelRolling(b);
+
+  // Player
+  drawPlayer(P.x,P.y,P.w,P.h,P.dir,P.frame);
+
+  // Score popups
+  for(const sp of scorePopups){
+    ctx.fillStyle='rgba(255,255,255,'+(sp.life/45)+')';
+    ctx.font='bold 10px "Press Start 2P",monospace';ctx.textAlign='center';
+    ctx.fillText(sp.text,sp.x+7,sp.y);
+  }
+
+  // WIN
+  if(gameState==='win'){
+    const t=Date.now()*.003;
+    ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(0,50,W,H-100);
+
+    // Confetti
+    const cols=[C.text_red,C.text_yellow,C.text_cyan,C.cake_pink,'#33ff33','#ff69b4'];
+    for(let i=0;i<40;i++){
+      ctx.fillStyle=cols[i%cols.length];
+      ctx.fillRect((i*47+t*50)%W,80+(i*31+t*30)%(H-200),4+i%3,4+i%4);
+    }
+
+    ctx.fillStyle=C.text_yellow;ctx.font='14px "Press Start 2P",monospace';ctx.textAlign='center';
+    ctx.fillText('KUCHEN ERREICHT!',W/2,170);
+
+    ctx.fillStyle=C.text_white;ctx.font='24px "Bangers",cursive';
+    ctx.fillText('Alles Gute zum 56.',W/2,220);
+    ctx.fillStyle='#33ff33';ctx.font='30px "Bangers",cursive';
+    ctx.fillText('Geburtstag, Papa!',W/2,260);
+
+    // Hearts
+    ctx.fillStyle=C.text_red;ctx.font='18px serif';ctx.fillText('♥ ♥ ♥',W/2,300);
+
+    ctx.fillStyle=C.text_cyan;ctx.font='8px "Press Start 2P",monospace';
+    ctx.fillText('BONUS: '+bonus,W/2,330);
+    ctx.fillText('SCORE: '+score+' + '+bonus,W/2,348);
+
+    if(winCanContinue){
+      const bk=~~(Date.now()/500)%2===0;
+      if(bk){ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='8px "Press Start 2P",monospace';ctx.fillText('SPACE / TIPPEN',W/2,390);ctx.fillText('FÜR NOCHMAL',W/2,405)}
+    }else{
+      ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='7px "Press Start 2P",monospace';ctx.fillText('GLEICH GEHT\'S WEITER...',W/2,395);
+    }
+  }
+
+  // LOSE
+  if(gameState==='lose'){
+    ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=C.text_red;ctx.font='16px "Press Start 2P",monospace';ctx.textAlign='center';
+    ctx.fillText('GAME OVER',W/2,H/2-30);
+    ctx.fillStyle=C.text_white;ctx.font='10px "Press Start 2P",monospace';
+    ctx.fillText('SCORE: '+score,W/2,H/2+10);
+    if(winCanContinue){
+      const bk=~~(Date.now()/500)%2===0;
+      if(bk){ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='8px "Press Start 2P",monospace';ctx.fillText('SPACE / TIPPEN',W/2,H/2+50);ctx.fillText('FÜR NEUSTART',W/2,H/2+65)}
+    }else{
+      ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='7px "Press Start 2P",monospace';ctx.fillText('GLEICH GEHT\'S WEITER...',W/2,H/2+55);
+    }
+  }
+}
+
+function loop(){update();draw();requestAnimationFrame(loop)}
+loop();
+})();
+</script>
+</body>
+</html>
